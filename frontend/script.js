@@ -1,16 +1,13 @@
-
 // ==========================================
 // EXPENSE TRACKER 2.0
 // Frontend + Spring Boot + JWT Authentication
 // ==========================================
 
-const API_URL = "http://localhost:8080/api/transactions";
-const AUTH_URL = "http://localhost:8080/api/auth";
+const API_BASE_URL = "https://expense-tracker-production-617d0386.up.railway.app";
+const API_URL = `${API_BASE_URL}/api/transactions`;
+const AUTH_URL = `${API_BASE_URL}/api/auth`;
 
-// ==========================================
 // GLOBAL VARIABLES
-// ==========================================
-
 let authToken = localStorage.getItem("expenseTrackerToken");
 let loggedInName = localStorage.getItem("expenseTrackerName") || "User";
 
@@ -20,10 +17,7 @@ let allTransactions = [];
 let incomeExpenseChart = null;
 let categoryChart = null;
 
-// ==========================================
 // HTML ELEMENTS
-// ==========================================
-
 const form = document.getElementById("transactionForm");
 
 const titleInput = document.getElementById("title");
@@ -56,17 +50,13 @@ const registerMessage = document.getElementById("registerMessage");
 const loginButton = document.getElementById("loginButton");
 const registerButton = document.getElementById("registerButton");
 
-// ==========================================
 // AUTHENTICATION FUNCTIONS
-// ==========================================
-
 function setAuthMessage(element, message, success = false) {
     element.textContent = message;
     element.classList.toggle("success-message", success);
 }
 
 function showAuthMode(mode) {
-
     const loginMode = mode === "login";
 
     loginForm.hidden = !loginMode;
@@ -83,12 +73,10 @@ function showAuthMode(mode) {
 }
 
 function showDashboard() {
-
     authScreen.hidden = true;
     dashboardApp.hidden = false;
 
-    document.getElementById("welcomeName").textContent =
-        loggedInName;
+    document.getElementById("welcomeName").textContent = loggedInName;
 
     document.getElementById("profileInitial").textContent =
         (loggedInName.trim()[0] || "U").toUpperCase();
@@ -97,7 +85,6 @@ function showDashboard() {
 }
 
 function showLoginScreen() {
-
     authToken = null;
 
     localStorage.removeItem("expenseTrackerToken");
@@ -112,12 +99,8 @@ function showLoginScreen() {
     showAuthMode("login");
 }
 
-// ==========================================
 // API FETCH WITH JWT TOKEN
-// ==========================================
-
 async function apiFetch(url, options = {}) {
-
     if (!authToken) {
         showLoginScreen();
         throw new Error("Please login to continue.");
@@ -127,10 +110,6 @@ async function apiFetch(url, options = {}) {
         ...(options.headers || {}),
         "Authorization": `Bearer ${authToken}`
     };
-
-    // IMPORTANT:
-    // Use fetch(), NOT apiFetch() here.
-    // Calling apiFetch() again would cause recursion.
 
     const response = await fetch(url, {
         ...options,
@@ -145,12 +124,8 @@ async function apiFetch(url, options = {}) {
     return response;
 }
 
-// ==========================================
 // LOGIN
-// ==========================================
-
 loginForm.addEventListener("submit", async (event) => {
-
     event.preventDefault();
 
     setAuthMessage(loginMessage, "");
@@ -159,14 +134,11 @@ loginForm.addEventListener("submit", async (event) => {
     loginButton.textContent = "Logging in...";
 
     try {
-
         const response = await fetch(`${AUTH_URL}/login`, {
             method: "POST",
-
             headers: {
                 "Content-Type": "application/json"
             },
-
             body: JSON.stringify({
                 email: document.getElementById("loginEmail").value.trim(),
                 password: document.getElementById("loginPassword").value
@@ -176,16 +148,12 @@ loginForm.addEventListener("submit", async (event) => {
         const result = await response.json().catch(() => ({}));
 
         if (!response.ok) {
-            throw new Error(
-                result.message || "Invalid email or password."
-            );
+            throw new Error(result.message || "Invalid email or password.");
         }
 
         if (!result.token) {
             throw new Error("Login token not received.");
         }
-
-        // Save login information
 
         authToken = result.token;
         loggedInName = result.name || "User";
@@ -195,29 +163,21 @@ loginForm.addEventListener("submit", async (event) => {
         localStorage.setItem("expenseTrackerEmail", result.email || "");
 
         loginForm.reset();
-
         showDashboard();
 
     } catch (error) {
-
         setAuthMessage(
             loginMessage,
             error.message || "Unable to login."
         );
-
     } finally {
-
         loginButton.disabled = false;
         loginButton.textContent = "Login";
     }
 });
 
-// ==========================================
 // REGISTER
-// ==========================================
-
 registerForm.addEventListener("submit", async (event) => {
-
     event.preventDefault();
 
     setAuthMessage(registerMessage, "");
@@ -226,44 +186,31 @@ registerForm.addEventListener("submit", async (event) => {
     registerButton.textContent = "Creating account...";
 
     try {
-
         const response = await fetch(`${AUTH_URL}/register`, {
-
             method: "POST",
-
             headers: {
                 "Content-Type": "application/json"
             },
-
             body: JSON.stringify({
-
                 name: document.getElementById("registerName").value.trim(),
-
                 email: document.getElementById("registerEmail").value.trim(),
-
                 password: document.getElementById("registerPassword").value
-
             })
         });
 
         const result = await response.json().catch(() => ({}));
 
         if (!response.ok) {
-            throw new Error(
-                result.message || "Unable to create account."
-            );
+            throw new Error(result.message || "Unable to create account.");
         }
 
         const registeredEmail =
             document.getElementById("registerEmail").value.trim();
 
-        document.getElementById("loginEmail").value =
-            registeredEmail;
-
+        document.getElementById("loginEmail").value = registeredEmail;
         document.getElementById("loginPassword").value = "";
 
         registerForm.reset();
-
         showAuthMode("login");
 
         setAuthMessage(
@@ -273,50 +220,32 @@ registerForm.addEventListener("submit", async (event) => {
         );
 
     } catch (error) {
-
         setAuthMessage(
             registerMessage,
             error.message || "Unable to create account."
         );
-
     } finally {
-
         registerButton.disabled = false;
         registerButton.textContent = "Create Account";
     }
 });
 
-// ==========================================
 // AUTH BUTTONS
-// ==========================================
-
 document.getElementById("showLoginButton")
-    .addEventListener("click", () => {
-        showAuthMode("login");
-    });
+    .addEventListener("click", () => showAuthMode("login"));
 
 document.getElementById("showRegisterButton")
-    .addEventListener("click", () => {
-        showAuthMode("register");
-    });
+    .addEventListener("click", () => showAuthMode("register"));
 
 document.getElementById("logoutButton")
-    .addEventListener("click", () => {
-        showLoginScreen();
-    });
+    .addEventListener("click", showLoginScreen);
 
-// ==========================================
 // DATE FUNCTIONS
-// ==========================================
-
 function getToday() {
-
     const today = new Date();
 
     const year = today.getFullYear();
-
     const month = String(today.getMonth() + 1).padStart(2, "0");
-
     const day = String(today.getDate()).padStart(2, "0");
 
     return `${year}-${month}-${day}`;
@@ -329,47 +258,27 @@ function getCurrentMonth() {
 dateInput.value = getToday();
 reportMonth.value = getCurrentMonth();
 
-// ==========================================
 // CURRENCY FORMAT
-// ==========================================
-
 function formatCurrency(amount) {
-
     return Number(amount || 0).toLocaleString("en-IN", {
-
         style: "currency",
-
         currency: "INR",
-
         minimumFractionDigits: 2
     });
 }
 
-// ==========================================
 // FORM MESSAGE
-// ==========================================
-
 function showFormMessage(message, success = false) {
-
     formMessage.textContent = message;
-
-    formMessage.classList.toggle(
-        "success-message",
-        success
-    );
+    formMessage.classList.toggle("success-message", success);
 }
 
-// ==========================================
 // LOAD TRANSACTIONS
-// ==========================================
-
 async function loadTransactions() {
-
     transactionList.innerHTML =
         '<p class="empty-message">Loading transactions...</p>';
 
     try {
-
         const response = await apiFetch(API_URL);
 
         if (!response.ok) {
@@ -390,40 +299,27 @@ async function loadTransactions() {
         updateMonthlyReport();
 
     } catch (error) {
-
         console.error("Load error:", error);
 
-        // Do not show a backend error after a 401
-        // because the user has already been redirected.
-
-        if (!authToken) {
-            return;
-        }
+        if (!authToken) return;
 
         transactionList.innerHTML = "";
 
         const message = document.createElement("p");
-
         message.className = "empty-message";
-
         message.textContent =
-            "Cannot connect to backend. Make sure Spring Boot is running.";
+            "Cannot connect to backend. Please try again.";
 
         transactionList.appendChild(message);
     }
 }
 
-// ==========================================
 // UPDATE SUMMARY
-// ==========================================
-
 function updateSummary() {
-
     let totalIncome = 0;
     let totalExpense = 0;
 
     allTransactions.forEach(transaction => {
-
         const amount = Number(transaction.amount) || 0;
 
         if (transaction.type === "INCOME") {
@@ -445,27 +341,15 @@ function updateSummary() {
         formatCurrency(totalIncome - totalExpense);
 }
 
-// ==========================================
 // DISPLAY TRANSACTIONS
-// ==========================================
-
 function displayTransactions() {
-
-    const searchText =
-        searchInput.value.toLowerCase().trim();
-
+    const searchText = searchInput.value.toLowerCase().trim();
     const selectedType = filterType.value;
 
     const filteredTransactions = allTransactions.filter(transaction => {
-
-        const title =
-            (transaction.title || "").toLowerCase();
-
-        const category =
-            (transaction.category || "").toLowerCase();
-
-        const description =
-            (transaction.description || "").toLowerCase();
+        const title = (transaction.title || "").toLowerCase();
+        const category = (transaction.category || "").toLowerCase();
+        const description = (transaction.description || "").toLowerCase();
 
         const matchesSearch =
             title.includes(searchText) ||
@@ -482,82 +366,55 @@ function displayTransactions() {
     transactionList.innerHTML = "";
 
     if (filteredTransactions.length === 0) {
-
         const message = document.createElement("p");
-
         message.className = "empty-message";
         message.textContent = "No transactions found.";
 
         transactionList.appendChild(message);
-
         return;
     }
 
-    const sortedTransactions = [...filteredTransactions].sort((a, b) => {
-
-        return (b.date || "").localeCompare(a.date || "");
-
-    });
+    const sortedTransactions = [...filteredTransactions].sort((a, b) =>
+        (b.date || "").localeCompare(a.date || "")
+    );
 
     sortedTransactions.forEach(transaction => {
-
         const item = document.createElement("div");
-
         item.className = "transaction-item";
 
-        // Transaction information
-
         const info = document.createElement("div");
-
         info.className = "transaction-info";
 
         const title = document.createElement("h3");
-
         title.textContent = transaction.title || "Untitled";
 
         const category = document.createElement("p");
-
         category.textContent =
             `${transaction.category || "No category"} • ${transaction.date || ""}`;
 
         const description = document.createElement("p");
-
-        description.textContent =
-            transaction.description || "";
+        description.textContent = transaction.description || "";
 
         info.append(title, category, description);
 
-        // Amount and actions
-
         const right = document.createElement("div");
-
         right.className = "transaction-right";
 
         const amount = document.createElement("span");
-
         amount.className = "transaction-amount";
 
         if (transaction.type === "INCOME") {
-
             amount.classList.add("amount-income");
-
-            amount.textContent =
-                "+ " + formatCurrency(transaction.amount);
-
+            amount.textContent = "+ " + formatCurrency(transaction.amount);
         } else {
-
             amount.classList.add("amount-expense");
-
-            amount.textContent =
-                "- " + formatCurrency(transaction.amount);
+            amount.textContent = "- " + formatCurrency(transaction.amount);
         }
 
         const actions = document.createElement("div");
-
         actions.className = "action-buttons";
 
         const editButton = document.createElement("button");
-
         editButton.type = "button";
         editButton.className = "edit-btn";
         editButton.textContent = "Edit";
@@ -567,7 +424,6 @@ function displayTransactions() {
         });
 
         const deleteButton = document.createElement("button");
-
         deleteButton.type = "button";
         deleteButton.className = "delete-btn";
         deleteButton.textContent = "Delete";
@@ -577,76 +433,52 @@ function displayTransactions() {
         });
 
         actions.append(editButton, deleteButton);
-
         right.append(amount, actions);
-
         item.append(info, right);
 
         transactionList.appendChild(item);
     });
 }
-
 // ==========================================
 // ADD / UPDATE TRANSACTION
 // ==========================================
 
 form.addEventListener("submit", async (event) => {
-
     event.preventDefault();
 
     showFormMessage("");
 
     const transaction = {
-
         title: titleInput.value.trim(),
-
         amount: Number(amountInput.value),
-
         type: typeInput.value,
-
         category: categoryInput.value.trim(),
-
         date: dateInput.value,
-
         description: descriptionInput.value.trim()
     };
 
-    // Validation
-
     if (!transaction.title) {
-
         showFormMessage("Title is required.");
-
         titleInput.focus();
-
         return;
     }
 
     if (!Number.isFinite(transaction.amount) ||
         transaction.amount <= 0) {
-
         showFormMessage("Enter an amount greater than zero.");
-
         amountInput.focus();
-
         return;
     }
 
     if (!transaction.category) {
-
         showFormMessage("Category is required.");
-
         categoryInput.focus();
-
         return;
     }
 
     if (!transaction.date) {
-
         showFormMessage("Date is required.");
-
         dateInput.focus();
-
         return;
     }
 
@@ -654,73 +486,53 @@ form.addEventListener("submit", async (event) => {
         ? `${API_URL}/${editingId}`
         : API_URL;
 
-    const method = editingId !== null
-        ? "PUT"
-        : "POST";
+    const method = editingId !== null ? "PUT" : "POST";
 
     try {
-
         submitButton.disabled = true;
-
         submitButton.textContent =
             editingId !== null ? "Updating..." : "Adding...";
 
         const response = await apiFetch(url, {
-
             method,
-
             headers: {
                 "Content-Type": "application/json"
             },
-
             body: JSON.stringify(transaction)
         });
 
         const result = await response.json().catch(() => null);
 
         if (!response.ok) {
-
             if (result?.errors) {
-
                 showFormMessage(
                     Object.values(result.errors).join(", ")
                 );
-
             } else {
-
                 showFormMessage(
                     result?.message || "Unable to save transaction."
                 );
             }
-
             return;
         }
 
         const wasEditing = editingId !== null;
 
         resetForm();
-
         await loadTransactions();
 
         showFormMessage(
-
             wasEditing
                 ? "Transaction updated successfully!"
                 : "Transaction added successfully!",
-
             true
         );
 
     } catch (error) {
-
         console.error("Save error:", error);
-
         showFormMessage(error.message || "Backend connection failed.");
-
     } finally {
-
         submitButton.disabled = false;
-
         submitButton.textContent =
             editingId === null
                 ? "Add Transaction"
@@ -733,37 +545,28 @@ form.addEventListener("submit", async (event) => {
 // ==========================================
 
 function editTransaction(id) {
-
     const transaction = allTransactions.find(item =>
         String(item.id) === String(id)
     );
 
     if (!transaction) {
-
         alert("Transaction not found.");
-
         return;
     }
 
     editingId = transaction.id;
 
     titleInput.value = transaction.title || "";
-
     amountInput.value = transaction.amount ?? "";
-
     typeInput.value = transaction.type || "EXPENSE";
-
     categoryInput.value = transaction.category || "";
-
     dateInput.value = transaction.date || getToday();
-
     descriptionInput.value = transaction.description || "";
 
     document.getElementById("formHeading").textContent =
         "Edit Transaction";
 
     submitButton.textContent = "Update Transaction";
-
     cancelButton.hidden = false;
 
     showFormMessage("");
@@ -778,31 +581,23 @@ function editTransaction(id) {
 // ==========================================
 
 async function deleteTransaction(id) {
-
     const confirmed = confirm(
         "Are you sure you want to delete this transaction?"
     );
 
-    if (!confirmed) {
-        return;
-    }
+    if (!confirmed) return;
 
     try {
-
         const response = await apiFetch(`${API_URL}/${id}`, {
-
             method: "DELETE"
-
         });
 
         if (!response.ok) {
-
             const result = await response.json().catch(() => null);
 
             alert(
                 result?.message || "Unable to delete transaction."
             );
-
             return;
         }
 
@@ -813,7 +608,6 @@ async function deleteTransaction(id) {
         await loadTransactions();
 
     } catch (error) {
-
         console.error("Delete error:", error);
 
         if (authToken) {
@@ -827,7 +621,6 @@ async function deleteTransaction(id) {
 // ==========================================
 
 function resetForm() {
-
     form.reset();
 
     editingId = null;
@@ -838,7 +631,6 @@ function resetForm() {
         "Add Transaction";
 
     submitButton.textContent = "Add Transaction";
-
     cancelButton.hidden = true;
 
     showFormMessage("");
@@ -851,7 +643,6 @@ cancelButton.addEventListener("click", resetForm);
 // ==========================================
 
 searchInput.addEventListener("input", displayTransactions);
-
 filterType.addEventListener("change", displayTransactions);
 
 // ==========================================
@@ -859,21 +650,17 @@ filterType.addEventListener("change", displayTransactions);
 // ==========================================
 
 function updateMonthlyReport() {
-
     const selectedMonth = reportMonth.value;
 
     const monthlyTransactions = allTransactions.filter(transaction => {
-
         return transaction.date &&
             transaction.date.slice(0, 7) === selectedMonth;
-
     });
 
     let monthlyIncome = 0;
     let monthlyExpense = 0;
 
     monthlyTransactions.forEach(transaction => {
-
         const amount = Number(transaction.amount) || 0;
 
         if (transaction.type === "INCOME") {
@@ -885,8 +672,7 @@ function updateMonthlyReport() {
         }
     });
 
-    const monthlySavings =
-        monthlyIncome - monthlyExpense;
+    const monthlySavings = monthlyIncome - monthlyExpense;
 
     document.getElementById("monthlyIncome").textContent =
         formatCurrency(monthlyIncome);
@@ -908,32 +694,24 @@ reportMonth.addEventListener("change", updateMonthlyReport);
 // ==========================================
 
 function exportCSV() {
-
     const selectedMonth = reportMonth.value;
 
     if (!selectedMonth) {
-
         alert("Please select a month.");
-
         return;
     }
 
     const monthlyTransactions = allTransactions.filter(transaction => {
-
         return transaction.date &&
             transaction.date.slice(0, 7) === selectedMonth;
-
     });
 
     if (monthlyTransactions.length === 0) {
-
         alert("No transactions available for this month.");
-
         return;
     }
 
     const headers = [
-
         "ID",
         "Title",
         "Amount",
@@ -941,11 +719,9 @@ function exportCSV() {
         "Category",
         "Description",
         "Date"
-
     ];
 
     const rows = monthlyTransactions.map(transaction => [
-
         transaction.id,
         transaction.title,
         transaction.amount,
@@ -953,11 +729,9 @@ function exportCSV() {
         transaction.category,
         transaction.description,
         transaction.date
-
     ]);
 
     function escapeCSV(value) {
-
         let text = String(value ?? "");
 
         if (/^[=+\-@\t\r]/.test(text)) {
@@ -968,41 +742,29 @@ function exportCSV() {
     }
 
     const csvContent = [
-
         headers.map(escapeCSV).join(","),
-
-        ...rows.map(row =>
-            row.map(escapeCSV).join(",")
-        )
-
+        ...rows.map(row => row.map(escapeCSV).join(","))
     ].join("\r\n");
 
     const blob = new Blob(
-
         ["\uFEFF" + csvContent],
-
         { type: "text/csv;charset=utf-8;" }
-
     );
 
     const url = URL.createObjectURL(blob);
 
     const link = document.createElement("a");
-
     link.href = url;
-
-    link.download =
-        `Expense_Report_${selectedMonth}.csv`;
+    link.download = `Expense_Report_${selectedMonth}.csv`;
 
     document.body.appendChild(link);
-
     link.click();
 
-    link.remove();
-
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
 }
 
+// EXPORT BUTTON
 exportButton.addEventListener("click", exportCSV);
 
 // ==========================================
@@ -1010,23 +772,19 @@ exportButton.addEventListener("click", exportCSV);
 // ==========================================
 
 function updateCharts() {
-
     let totalIncome = 0;
     let totalExpense = 0;
 
     const categoryTotals = {};
 
     allTransactions.forEach(transaction => {
-
         const amount = Number(transaction.amount) || 0;
 
         if (transaction.type === "INCOME") {
-
             totalIncome += amount;
         }
 
         if (transaction.type === "EXPENSE") {
-
             totalExpense += amount;
 
             const category = transaction.category || "Other";
@@ -1037,9 +795,7 @@ function updateCharts() {
     });
 
     if (typeof Chart === "undefined") {
-
         console.error("Chart.js could not be loaded.");
-
         return;
     }
 
@@ -1058,45 +814,32 @@ function updateCharts() {
         document.getElementById("categoryChart");
 
     // Income vs Expense chart
-
     incomeExpenseChart = new Chart(incomeCanvas, {
-
         type: "bar",
 
         data: {
-
             labels: ["Income", "Expense"],
 
             datasets: [{
-
                 label: "Amount",
-
                 data: [totalIncome, totalExpense],
-
                 backgroundColor: ["#22c55e", "#f87171"],
-
                 borderRadius: 8
-
             }]
         },
 
         options: {
-
             responsive: true,
-
             maintainAspectRatio: false,
 
             plugins: {
-
                 legend: {
                     display: false
                 }
             },
 
             scales: {
-
                 y: {
-
                     beginAtZero: true,
 
                     ticks: {
@@ -1109,7 +852,6 @@ function updateCharts() {
                 },
 
                 x: {
-
                     ticks: {
                         color: "#94a3b8"
                     },
@@ -1123,29 +865,23 @@ function updateCharts() {
     });
 
     // Expense by category chart
-
     const categories = Object.keys(categoryTotals);
-
     const values = Object.values(categoryTotals);
 
     categoryChart = new Chart(categoryCanvas, {
-
         type: "doughnut",
 
         data: {
-
             labels: categories.length
                 ? categories
                 : ["No Expenses"],
 
             datasets: [{
-
                 data: values.length
                     ? values
                     : [1],
 
                 backgroundColor: [
-
                     "#38bdf8",
                     "#818cf8",
                     "#f472b6",
@@ -1154,24 +890,18 @@ function updateCharts() {
                     "#fb923c",
                     "#a78bfa",
                     "#2dd4bf"
-
                 ],
 
                 borderWidth: 0
-
             }]
         },
 
         options: {
-
             responsive: true,
-
             maintainAspectRatio: false,
 
             plugins: {
-
                 legend: {
-
                     position: "bottom",
 
                     labels: {
@@ -1188,24 +918,14 @@ function updateCharts() {
 // ==========================================
 
 function startApplication() {
-
-    // Read the latest saved token again
-
     authToken = localStorage.getItem("expenseTrackerToken");
 
     loggedInName =
         localStorage.getItem("expenseTrackerName") || "User";
 
     if (authToken) {
-
-        // Existing login session
-
         showDashboard();
-
     } else {
-
-        // No saved login session
-
         authScreen.hidden = false;
         dashboardApp.hidden = true;
 
